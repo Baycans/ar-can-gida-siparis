@@ -3,27 +3,36 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#172b22">
-<title>AR CAN GIDA | Sipariş Hattı</title>
+<title>AR CAN GIDA Sipariş</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f5f2;color:#202820}
-header{background:#172b22;color:white;padding:28px 20px;border-radius:0 0 25px 25px}
-.logo{font-size:25px;font-weight:900;letter-spacing:1px}
-header p{color:#c7d3ca;margin-bottom:0}
-main{padding:20px;max-width:650px;margin:auto}
+body{margin:0;background:#f3f5f2;color:#202820;font-family:Arial,sans-serif}
+header{background:#172b22;color:white;padding:28px 20px;border-radius:0 0 24px 24px}
+.logo{font-size:27px;font-weight:900;letter-spacing:1px}
+header p{color:#d1dbd3;font-size:13px}
+main{max-width:650px;margin:auto;padding:18px}
 h2{font-size:20px}
-.welcome{background:white;padding:18px;border-radius:15px;margin:18px 0}
+.welcome,.product,.customer,.cart{background:white;border-radius:15px;padding:17px;margin-bottom:14px}
+.welcome{border-left:4px solid #c6a45b}
 .products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.product{background:white;padding:15px;border-radius:14px}
-.product h3{font-size:16px;margin:8px 0}
-.product p{font-size:13px;color:#777}
-.price{font-weight:bold;color:#187348}
-button{border:0;background:#187348;color:white;padding:11px;border-radius:9px;font-weight:bold;width:100%;margin-top:8px}
-.cart{background:#172b22;color:white;padding:18px;border-radius:15px;margin-top:22px}
-.cart button{background:#d7b66a;color:#172b22}
-footer{text-align:center;padding:25px;color:#888;font-size:12px}
+.product{margin:0;padding:14px}
+.product h3{font-size:15px;min-height:36px}
+.detail{font-size:12px;color:#777}
+.price{font-size:17px;font-weight:bold;color:#187348;margin:12px 0}
+.qty{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.qty button{width:34px;height:34px;padding:0;font-size:20px;margin:0}
+.qty span{font-weight:bold}
+button{border:0;background:#187348;color:white;border-radius:9px;padding:12px;font-weight:bold;cursor:pointer}
+.customer input{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;margin:7px 0 13px;font-size:15px}
+.cart{background:#172b22;color:white;margin-top:20px}
+.cartrow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #405047;font-size:14px}
+.total{font-size:21px;font-weight:bold;margin:18px 0}
+.send{background:#20a45a;color:white;width:100%;font-size:16px}
+.note{font-size:11px;color:#ddd;margin-top:10px}
+footer{text-align:center;color:#888;font-size:12px;padding:25px}
+@media(max-width:350px){.products{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -34,46 +43,111 @@ footer{text-align:center;padding:25px;color:#888;font-size:12px}
 <main>
 <div class="welcome">
 <h2>Hoş geldiniz 👋</h2>
-<p>Ürünlerimizi inceleyin, siparişinizi kolayca oluşturun.</p>
+<p>Ürünlerinizi seçin, miktarları belirleyin ve siparişinizi gönderin.</p>
 </div>
+
 <h2>Ürünlerimiz</h2>
 <div class="products" id="products"></div>
+
+<div class="customer">
+<h2>Müşteri Bilgileri</h2>
+<input id="name" placeholder="Adınız / İşletme adınız">
+<input id="phone" type="tel" placeholder="Telefon numaranız">
+<input id="address" placeholder="Teslimat adresiniz">
+</div>
+
 <div class="cart">
-<h2>Sepetim</h2>
-<div id="cart">Henüz ürün eklenmedi.</div>
-<button onclick="sendOrder()">Siparişi gönder</button>
+<h2>🛒 Sipariş Sepetim</h2>
+<div id="cart">Henüz ürün seçmediniz.</div>
+<div class="total" id="total">Toplam: 0 TL</div>
+<button class="send" onclick="sendOrder()">WhatsApp ile Sipariş Ver</button>
+<p class="note">Siparişiniz WhatsApp üzerinden tarafımıza iletilecektir.</p>
 </div>
 </main>
 <footer>AR CAN GIDA MAD. PAZ. TİC. VE SAN. LTD. ŞTİ.</footer>
+
 <script>
 const products=[
-{name:"Pakmaya Yaş Maya",price:0},
-{name:"Susam",price:0},
-{name:"Haşhaş",price:0},
-{name:"Çavdar",price:0}
+{name:"Pakmaya Yaş Maya",detail:"1 Koli (24 × 500 gr)",price:1300,unit:"koli"},
+{name:"Susam",detail:"25 kg",price:4125,unit:"çuval"},
+{name:"Çavdar Premixi",detail:"15 kg",price:2650,unit:"çuval"},
+{name:"Kepek Premixi",detail:"20 kg",price:2650,unit:"çuval"},
+{name:"Bey Haşhaş",detail:"1 Kova",price:1350,unit:"kova"},
+{name:"Tam Buğday",detail:"20 kg",price:1750,unit:"çuval"}
 ];
-let cart=[];
-function render(){
+
+let quantities=products.map(()=>0);
+
+const money=n=>n.toLocaleString("tr-TR")+" TL";
+
+function renderProducts(){
 document.getElementById("products").innerHTML=products.map((p,i)=>`
 <div class="product">
 <h3>${p.name}</h3>
-<p>Ürün fiyatı</p>
-<div class="price">Fiyat bilgisi girilecek</div>
-<button onclick="add(${i})">Sepete ekle</button>
+<div class="detail">${p.detail}</div>
+<div class="price">${money(p.price)}</div>
+<div class="qty">
+<button onclick="changeQty(${i},-1)">−</button>
+<span id="q${i}">${quantities[i]}</span>
+<button onclick="changeQty(${i},1)">+</button>
+</div>
+<div class="detail" style="text-align:center;margin-top:8px">${p.unit} adedi</div>
 </div>`).join("");
-showCart();
 }
-function add(i){cart.push(products[i]);showCart();}
-function showCart(){
-document.getElementById("cart").innerHTML=cart.length?
-cart.map(p=>p.name).join("<br>"):"Henüz ürün eklenmedi.";
+
+function changeQty(i,n){
+quantities[i]=Math.max(0,quantities[i]+n);
+document.getElementById("q"+i).textContent=quantities[i];
+renderCart();
 }
+
+function renderCart(){
+let selected=products.map((p,i)=>({...p,qty:quantities[i]})).filter(p=>p.qty>0);
+let total=selected.reduce((s,p)=>s+p.price*p.qty,0);
+
+document.getElementById("cart").innerHTML=selected.length?
+selected.map(p=>`
+<div class="cartrow">
+<span>${p.name} × ${p.qty}</span>
+<strong>${money(p.price*p.qty)}</strong>
+</div>`).join(""):"Henüz ürün seçmediniz.";
+
+document.getElementById("total").textContent="Toplam: "+money(total);
+}
+
 function sendOrder(){
-if(!cart.length){alert("Önce ürün ekleyin.");return;}
-let msg="AR CAN GIDA SİPARİŞİ%0A"+cart.map(p=>p.name).join("%0A");
-alert("Sipariş ekranı hazır. Bir sonraki adımda sipariş gönderimini bağlayacağız.");
+let name=document.getElementById("name").value.trim();
+let phone=document.getElementById("phone").value.trim();
+let address=document.getElementById("address").value.trim();
+
+let selected=products.map((p,i)=>({...p,qty:quantities[i]})).filter(p=>p.qty>0);
+
+if(!name||!phone||!address){
+alert("Lütfen müşteri bilgilerinizi doldurun.");
+return;
 }
-render();
+if(!selected.length){
+alert("Lütfen en az bir ürün seçin.");
+return;
+}
+
+let total=selected.reduce((s,p)=>s+p.price*p.qty,0);
+
+let message=
+"AR CAN GIDA - YENİ SİPARİŞ\n\n"+
+"Müşteri: "+name+"\n"+
+"Telefon: "+phone+"\n"+
+"Adres: "+address+"\n\n"+
+"ÜRÜNLER:\n"+
+selected.map(p=>p.name+" - "+p.detail+" - "+p.qty+" "+p.unit+" - "+money(p.price*p.qty)).join("\n")+
+"\n\nTOPLAM: "+money(total)+
+"\n\nSiparişimi onaylamanızı rica ederim.";
+
+window.location.href="https://wa.me/905455455154?text="+encodeURIComponent(message);
+}
+
+renderProducts();
+renderCart();
 </script>
 </body>
 </html>
