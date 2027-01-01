@@ -1,1 +1,79 @@
-index.html
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172b22">
+<title>AR CAN GIDA | Sipariş Hattı</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f5f2;color:#202820}
+header{background:#172b22;color:white;padding:28px 20px;border-radius:0 0 25px 25px}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}
+header p{color:#c7d3ca;margin-bottom:0}
+main{padding:20px;max-width:650px;margin:auto}
+h2{font-size:20px}
+.welcome{background:white;padding:18px;border-radius:15px;margin:18px 0}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.product{background:white;padding:15px;border-radius:14px}
+.product h3{font-size:16px;margin:8px 0}
+.product p{font-size:13px;color:#777}
+.price{font-weight:bold;color:#187348}
+button{border:0;background:#187348;color:white;padding:11px;border-radius:9px;font-weight:bold;width:100%;margin-top:8px}
+.cart{background:#172b22;color:white;padding:18px;border-radius:15px;margin-top:22px}
+.cart button{background:#d7b66a;color:#172b22}
+footer{text-align:center;padding:25px;color:#888;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">AR CAN GIDA</div>
+<p>PAKMAYA DİJİTAL SİPARİŞ HATTI</p>
+</header>
+<main>
+<div class="welcome">
+<h2>Hoş geldiniz 👋</h2>
+<p>Ürünlerimizi inceleyin, siparişinizi kolayca oluşturun.</p>
+</div>
+<h2>Ürünlerimiz</h2>
+<div class="products" id="products"></div>
+<div class="cart">
+<h2>Sepetim</h2>
+<div id="cart">Henüz ürün eklenmedi.</div>
+<button onclick="sendOrder()">Siparişi gönder</button>
+</div>
+</main>
+<footer>AR CAN GIDA MAD. PAZ. TİC. VE SAN. LTD. ŞTİ.</footer>
+<script>
+const products=[
+{name:"Pakmaya Yaş Maya",price:0},
+{name:"Susam",price:0},
+{name:"Haşhaş",price:0},
+{name:"Çavdar",price:0}
+];
+let cart=[];
+function render(){
+document.getElementById("products").innerHTML=products.map((p,i)=>`
+<div class="product">
+<h3>${p.name}</h3>
+<p>Ürün fiyatı</p>
+<div class="price">Fiyat bilgisi girilecek</div>
+<button onclick="add(${i})">Sepete ekle</button>
+</div>`).join("");
+showCart();
+}
+function add(i){cart.push(products[i]);showCart();}
+function showCart(){
+document.getElementById("cart").innerHTML=cart.length?
+cart.map(p=>p.name).join("<br>"):"Henüz ürün eklenmedi.";
+}
+function sendOrder(){
+if(!cart.length){alert("Önce ürün ekleyin.");return;}
+let msg="AR CAN GIDA SİPARİŞİ%0A"+cart.map(p=>p.name).join("%0A");
+alert("Sipariş ekranı hazır. Bir sonraki adımda sipariş gönderimini bağlayacağız.");
+}
+render();
+</script>
+</body>
+</html>
